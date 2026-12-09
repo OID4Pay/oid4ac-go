@@ -1,0 +1,48 @@
+# Developer Certificate of Origin check.
+#
+# Every non-merge commit in a pull request must carry a
+# "Signed-off-by: Name <email>" trailer whose email matches the commit author
+# (see CONTRIBUTING.md). The check reads the pull request's commits through the
+# GitHub API with the workflow token; it uses no third-party action and never
+# executes anything from the pull request.
+
+name: DCO
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  dco:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every commit is signed off by its author
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          commits=$(gh api --paginate "repos/${REPO}/pulls/${PR}/commits" \
+            --jq '.[] | [.sha, .commit.author.email, (.parents | length | tostring), (.commit.message | @base64)] | @tsv')
+          fail=0
+          while IFS=$'\t' read -r sha email parents msg; do
+            [ -z "$sha" ] && continue
+            if [ "$parents" -gt 1 ]; then
+              echo "skip merge commit $sha"
+              continue
+            fi
+            if printf '%s' "$msg" | base64 -d | grep -i '^Signed-off-by: ' | grep -qiF "<${email}>"; then
+              echo "OK: $sha signed off by <${email}>"
+            else
+              echo "ERROR: $sha has no Signed-off-by trailer for its author <${email}>"
+              fail=1
+            fi
+          done <<< "$commits"
+          if [ "$fail" -ne 0 ]; then
+            echo "Sign off each commit with 'git commit -s'; to fix a branch, run 'git rebase --signoff' on it and force-push. See CONTRIBUTING.md."
+            exit 1
+          fi

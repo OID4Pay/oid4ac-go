@@ -1,0 +1,54 @@
+{
+  "_source": "Known-answer vectors for signed offers: the covered components and parameters of the RFC 9421 signature, and the offer_digest over the canonical body without valid_until.",
+  "kat_vectors": [
+    {
+      "id": "kat_rfc9421_signature_input_components",
+      "description": "The Signature-Input of a signed offer covers @method, @target-uri, @authority, content-type and content-digest, with the created, expires, nonce, keyid and alg parameters, and the only algorithm allowed is ml-dsa-65.",
+      "expected_covered_components": [
+        "@method",
+        "@target-uri",
+        "@authority",
+        "content-type",
+        "content-digest"
+      ],
+      "expected_parameters": [
+        "created",
+        "expires",
+        "nonce",
+        "keyid",
+        "alg"
+      ],
+      "expected_alg_values_allowed": [
+        "ml-dsa-65"
+      ]
+    },
+    {
+      "id": "kat_order_offer_digest_excludes_valid_until",
+      "description": "The offer_digest of a per-order offer is base64url(sha256(canonical_json(body without valid_until))). Re-signing the same order with a new valid_until does not change it, while Content-Digest (which covers the whole body) does change.",
+      "input_offer_body": {
+        "offer_id": "ORD-1001",
+        "merchant": "https://shop.example.com",
+        "total_minor": 4995,
+        "currency": "EUR",
+        "line_items": [
+          {
+            "sku": "MUG-1",
+            "title": "Salt & Pepper mug",
+            "quantity": 2,
+            "unit_minor": 1500
+          },
+          {
+            "sku": "TOTE-1",
+            "title": "Tote",
+            "quantity": 1,
+            "unit_minor": 1995
+          }
+        ],
+        "valid_until": "2026-10-04T12:05:00Z"
+      },
+      "input_later_valid_until": "2026-10-04T12:09:30Z",
+      "expected_canonical_json_without_valid_until": "{\"currency\":\"EUR\",\"line_items\":[{\"quantity\":2,\"sku\":\"MUG-1\",\"title\":\"Salt & Pepper mug\",\"unit_minor\":1500},{\"quantity\":1,\"sku\":\"TOTE-1\",\"title\":\"Tote\",\"unit_minor\":1995}],\"merchant\":\"https://shop.example.com\",\"offer_id\":\"ORD-1001\",\"total_minor\":4995}",
+      "expected_offer_digest": "PDKmFgS21BFK3tON0Lh1nTwS3xAnjdUzBJf-9-lPp5A"
+    }
+  ]
+}

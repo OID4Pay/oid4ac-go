@@ -1,0 +1,39 @@
+# Continuous integration for the OID4Pay Go merchant SDK
+# (github.com/oid4pay/oid4ac-go).
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Vet
+        run: go vet ./...
+      - name: Format check
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "gofmt needed on:"; echo "$unformatted"; exit 1
+          fi
+      # Staticcheck releases up to 2026.1 cannot read Go 1.27 export data, so
+      # this pins the first development build that can. Move to the next
+      # tagged release once it supports Go 1.27.
+      - name: Staticcheck
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@v0.7.0-0.dev.0.20261024224503-8371db75e9da
+          staticcheck ./...
+      - name: Test
+        run: go test -race ./...

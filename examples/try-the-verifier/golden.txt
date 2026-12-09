@@ -1,0 +1,6 @@
+accepted  Standard Starter Set  EUR 45.00, within the limit
+refused   Refill Pack           offer_digest_mismatch
+refused   Deluxe 10-Piece Set   offer_digest_mismatch, over_limit
+refused   another shop          audience_mismatch
+refused   an expired mandate    invalid_mandate_claims
+refused   another agent         kb_jwt_jkt_mismatch
