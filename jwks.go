@@ -106,11 +106,6 @@ func jwksURLProblem(raw string) (code, problem string) {
 	}
 }
 
-// errRedirectRefused marks a redirect the SDK refuses to follow.
-type errRedirectRefused struct{ target string }
-
-func (e *errRedirectRefused) Error() string { return "redirect refused: " + e.target }
-
 // jwksClient returns a copy of client that never follows a redirect: the
 // 3xx response is returned to the fetch loop, which refuses it.
 func jwksClient(client *http.Client) *http.Client {
